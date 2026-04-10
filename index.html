@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ML Quiz">
+<meta name="theme-color" content="#0a0a1a">
+<title>ML MCQ Exam</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #0a0a1a;
+    --bg2: #111128;
+    --card: rgba(255,255,255,0.04);
+    --border: rgba(255,255,255,0.06);
+    --text: #e8e8f0;
+    --text2: #8888aa;
+    --accent: #6c7aff;
+    --accent2: #a78bfa;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #f59e0b;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg) 0%, var(--bg2) 50%, #0d1117 100%);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--safe-top) 16px var(--safe-bottom);
+    overflow-x: hidden;
+  }
+  .container { max-width: 640px; margin: 0 auto; padding: 16px 0 32px; }
+  
+  /* Buttons */
+  .btn {
+    width:100%; padding:15px; font-size:15px; font-weight:600; border:none;
+    border-radius:12px; cursor:pointer; transition: transform 0.15s, opacity 0.15s;
+    -webkit-appearance:none; text-align:center;
+  }
+  .btn:active { transform: scale(0.98); opacity:0.9; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color:#fff; }
+  .btn-secondary { background: var(--card); color: #a0a0c0; border: 1px solid var(--border); }
+  
+  /* Cards */
+  .card {
+    background: var(--card); border-radius:14px; padding:16px;
+    border: 1px solid var(--border); margin-bottom:12px;
+  }
+  
+  /* Tags */
+  .tag {
+    display:inline-block; padding:3px 10px; font-size:11px; border-radius:20px;
+    background: rgba(108,122,255,0.12); color:#a0a8ff;
+    border: 1px solid rgba(108,122,255,0.2);
+  }
+  
+  /* Progress bar */
+  .progress-track { height:3px; background:rgba(255,255,255,0.06); border-radius:2px; margin-bottom:16px; }
+  .progress-fill { height:3px; border-radius:2px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width 0.3s; }
+  
+  /* Option buttons */
+  .option {
+    width:100%; padding:14px 16px; border-radius:10px; border:1px solid var(--border);
+    background:var(--card); color:#d0d0e0; font-size:14px; text-align:left;
+    cursor:pointer; transition:all 0.2s; line-height:1.5; margin-bottom:8px;
+    display:flex; align-items:flex-start; gap:10px; -webkit-appearance:none;
+  }
+  .option:disabled { cursor:default; }
+  .option.correct { background:rgba(52,211,153,0.12); border-color:rgba(52,211,153,0.3); color:var(--green); }
+  .option.wrong { background:rgba(248,113,113,0.12); border-color:rgba(248,113,113,0.3); color:var(--red); }
+  .option-letter {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:24px; height:24px; border-radius:50%; font-size:12px; font-weight:600;
+    background:rgba(255,255,255,0.06); flex-shrink:0; margin-top:1px;
+  }
+  
+  /* Stats grid */
+  .stats-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px; }
+  .stat-card { background:var(--card); border-radius:12px; padding:14px 10px; text-align:center; border:1px solid var(--border); }
+  .stat-val { font-size:22px; font-weight:700; }
+  .stat-label { font-size:10px; color:var(--text2); margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+  
+  /* Category bar */
+  .cat-bar { margin-bottom:10px; }
+  .cat-bar-header { display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+  .cat-bar-track { height:4px; background:rgba(255,255,255,0.06); border-radius:2px; }
+  .cat-bar-fill { height:4px; border-radius:2px; transition:width 0.5s; }
+  
+  /* Review item */
+  .review-item { margin-bottom:12px; }
+  .review-item p { font-size:14px; line-height:1.6; margin-bottom:10px; }
+  .review-answer { font-size:13px; line-height:1.8; }
+  
+  /* History row */
+  .history-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:13px;
+  }
+  .history-row:last-child { border-bottom:none; }
+  
+  /* Scrollable */
+  .scroll-area { overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  
+  /* Image description */
+  .img-desc {
+    margin-top:12px; padding:10px 14px; border-radius:8px;
+    background:rgba(108,122,255,0.08); border:1px solid rgba(108,122,255,0.15);
+    font-size:13px; color:#a0a8ff; line-height:1.5;
+  }
+  
+  /* Chart canvas */
+  canvas { max-width:100%; }
+  
+  /* Animations */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation: fadeIn 0.3s ease-out; }
+  
+  /* Category tags wrap */
+  .tags-wrap { display:flex; flex-wrap:wrap; gap:6px; }
+  
+  /* Badge */
+  .badge {
+    padding:2px 10px; border-radius:10px; font-weight:600; font-size:13px;
+    display:inline-block;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+// ═══════════════════════════════════════
+// ML MCQ EXAM — Full PWA App
+// ═══════════════════════════════════════
+
+const QDIAGRAMS = {
+  10: `<svg viewBox="0 0 400 220" style="width:100%"><text x="200" y="18" text-anchor="middle" fill="#6c7aff" font-size="13" font-weight="bold">Joe Goes to the Beach</text><rect x="155" y="28" width="90" height="28" rx="6" fill="#1e1e3a" stroke="#6c7aff"/><text x="200" y="47" text-anchor="middle" fill="#fff" font-size="11">SKY</text><line x1="170" y1="56" x2="70" y2="90" stroke="#c0c0d0" stroke-width="1.5"/><line x1="200" y1="56" x2="200" y2="90" stroke="#c0c0d0" stroke-width="1.5"/><line x1="230" y1="56" x2="330" y2="90" stroke="#c0c0d0" stroke-width="1.5"/><rect x="25" y="90" width="90" height="24" rx="5" fill="#1a2a1a" stroke="#34d399"/><text x="70" y="106" text-anchor="middle" fill="#34d399" font-size="10">Sunny</text><rect x="155" y="90" width="90" height="24" rx="5" fill="#1a2a1a" stroke="#34d399"/><text x="200" y="106" text-anchor="middle" fill="#34d399" font-size="10">Overcast</text><rect x="285" y="90" width="90" height="24" rx="5" fill="#2a1a1a" stroke="#f59e0b"/><text x="330" y="106" text-anchor="middle" fill="#f59e0b" font-size="10">Rain</text><text x="200" y="130" text-anchor="middle" fill="#34d399" font-size="9">Yes (4/4)</text><line x1="45" y1="114" x2="25" y2="148" stroke="#c0c0d0" stroke-width="1"/><line x1="95" y1="114" x2="115" y2="148" stroke="#c0c0d0" stroke-width="1"/><text x="25" y="162" text-anchor="middle" fill="#c0c0d0" font-size="8">High Humidity</text><text x="25" y="174" fill="#888" font-size="7" text-anchor="middle">2 Yes, 0 No</text><text x="115" y="162" text-anchor="middle" fill="#c0c0d0" font-size="8">Low Humidity</text><text x="115" y="174" fill="#888" font-size="7" text-anchor="middle">2 Yes, 0 No</text><line x1="310" y1="114" x2="290" y2="148" stroke="#c0c0d0" stroke-width="1"/><line x1="350" y1="114" x2="370" y2="148" stroke="#c0c0d0" stroke-width="1"/><text x="290" y="162" text-anchor="middle" fill="#c0c0d0" font-size="8">High Wind</text><text x="290" y="174" fill="#888" font-size="7" text-anchor="middle">0 Yes, 2 No</text><text x="370" y="162" text-anchor="middle" fill="#c0c0d0" font-size="8">Low Wind</text><text x="370" y="174" fill="#888" font-size="7" text-anchor="middle">0 Yes, 2 No</text></svg>`,
+  14: `<svg viewBox="0 0 340 240" style="width:100%"><text x="170" y="16" text-anchor="middle" fill="#6c7aff" font-size="12" font-weight="bold">Temperature vs Ice Cream Sales</text><line x1="45" y1="200" x2="320" y2="200" stroke="#c0c0d0" stroke-width="1.5"/><line x1="45" y1="30" x2="45" y2="200" stroke="#c0c0d0" stroke-width="1.5"/><text x="180" y="228" text-anchor="middle" fill="#c0c0d0" font-size="10">TEMPERATURE</text><text x="12" y="115" text-anchor="middle" fill="#c0c0d0" font-size="10" transform="rotate(-90,12,115)">SALES $</text><text x="45" y="214" text-anchor="middle" fill="#666" font-size="8">60</text><text x="78" y="214" text-anchor="middle" fill="#666" font-size="8">65</text><text x="111" y="214" text-anchor="middle" fill="#666" font-size="8">70</text><text x="144" y="214" text-anchor="middle" fill="#666" font-size="8">75</text><text x="177" y="214" text-anchor="middle" fill="#666" font-size="8">80</text><text x="210" y="214" text-anchor="middle" fill="#666" font-size="8">85</text><text x="243" y="214" text-anchor="middle" fill="#666" font-size="8">90</text><text x="276" y="214" text-anchor="middle" fill="#666" font-size="8">95</text><text x="309" y="214" text-anchor="middle" fill="#666" font-size="8">100</text><text x="40" y="200" text-anchor="end" fill="#666" font-size="8">1000</text><text x="40" y="160" text-anchor="end" fill="#666" font-size="8">2000</text><text x="40" y="120" text-anchor="end" fill="#666" font-size="8">3000</text><text x="40" y="80" text-anchor="end" fill="#666" font-size="8">4000</text><text x="40" y="40" text-anchor="end" fill="#666" font-size="8">5000</text><line x1="50" y1="195" x2="315" y2="40" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,3"/><text x="140" y="145" fill="#f59e0b" font-size="9" transform="rotate(-35,140,145)">TRENDLINE</text><circle cx="55" cy="185" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="80" cy="170" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="100" cy="155" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="130" cy="140" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="160" cy="125" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="175" cy="108" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="200" cy="95" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="230" cy="80" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="260" cy="65" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="285" cy="55" r="4" fill="#6c7aff" opacity="0.7"/><circle cx="310" cy="45" r="4" fill="#6c7aff" opacity="0.7"/></svg>`,
+  18: `<svg viewBox="0 0 420 180" style="width:100%"><text x="10" y="16" fill="#888" font-size="9">TYPE OF LEARNING</text><text x="280" y="16" fill="#888" font-size="9">CATEGORIES OF ALGORITHMS</text><rect x="5" y="70" width="100" height="30" rx="5" fill="#1e1e3a" stroke="#6c7aff"/><text x="55" y="90" text-anchor="middle" fill="#fff" font-size="10">MACHINE LEARNING</text><line x1="105" y1="75" x2="165" y2="40" stroke="#c0c0d0"/><line x1="105" y1="95" x2="165" y2="130" stroke="#c0c0d0"/><rect x="165" y="25" width="80" height="28" rx="5" fill="#2a1a2a" stroke="#f59e0b" stroke-dasharray="4,2"/><text x="205" y="43" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="bold">???</text><rect x="165" y="118" width="100" height="26" rx="5" fill="#1a2a1a" stroke="#34d399"/><text x="215" y="135" text-anchor="middle" fill="#34d399" font-size="9">UNSUPERVISED</text><line x1="245" y1="32" x2="290" y2="20" stroke="#c0c0d0"/><line x1="245" y1="45" x2="290" y2="55" stroke="#c0c0d0"/><rect x="290" y="8" width="80" height="22" rx="4" fill="#1e1e3a" stroke="#c0c0d0"/><text x="330" y="23" text-anchor="middle" fill="#c0c0d0" font-size="8">Classification</text><rect x="290" y="45" width="80" height="22" rx="4" fill="#1e1e3a" stroke="#c0c0d0"/><text x="330" y="60" text-anchor="middle" fill="#c0c0d0" font-size="8">Regression</text><text x="395" y="14" fill="#888" font-size="7">Decision Trees, Naive Bayes</text><text x="395" y="27" fill="#888" font-size="7">K-Nearest Neighbor</text><text x="395" y="58" fill="#888" font-size="7">Linear Regression</text><line x1="265" y1="131" x2="310" y2="131" stroke="#c0c0d0"/><rect x="310" y="120" width="70" height="22" rx="4" fill="#1e1e3a" stroke="#c0c0d0"/><text x="345" y="135" text-anchor="middle" fill="#c0c0d0" font-size="8">Clustering</text><text x="395" y="135" fill="#888" font-size="7">→ K-Means</text></svg>`,
+  26: `<svg viewBox="0 0 300 260" style="width:100%"><text x="150" y="16" text-anchor="middle" fill="#6c7aff" font-size="11" font-weight="bold">K-Means Cluster Diagram</text><text x="230" y="50" fill="#f87171" font-size="12">×</text><text x="260" y="70" fill="#f87171" font-size="12">×</text><text x="250" y="90" fill="#f87171" font-size="12">×</text><circle cx="240" cy="70" r="3" fill="#f87171"/><text x="248" y="74" fill="#f87171" font-size="9" font-weight="bold">C2</text><text x="120" y="100" fill="#34d399" font-size="12">×</text><text x="140" y="120" fill="#34d399" font-size="12">×</text><text x="130" y="140" fill="#34d399" font-size="12">×</text><text x="150" y="110" fill="#34d399" font-size="12">×</text><circle cx="135" cy="118" r="3" fill="#34d399"/><text x="143" y="122" fill="#34d399" font-size="9" font-weight="bold">C1</text><text x="50" y="200" fill="#6c7aff" font-size="12">×</text><text x="70" y="215" fill="#6c7aff" font-size="12">×</text><text x="80" y="230" fill="#6c7aff" font-size="12">×</text><text x="60" y="240" fill="#6c7aff" font-size="12">×</text><text x="90" y="220" fill="#6c7aff" font-size="12">×</text><circle cx="70" cy="225" r="3" fill="#6c7aff"/><text x="78" y="229" fill="#6c7aff" font-size="9" font-weight="bold">C0</text><line x1="240" y1="70" x2="230" y2="50" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="240" y1="70" x2="260" y2="70" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="240" y1="70" x2="250" y2="90" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="135" y1="118" x2="120" y2="100" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="135" y1="118" x2="140" y2="120" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="135" y1="118" x2="130" y2="140" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="135" y1="118" x2="150" y2="110" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="70" y1="225" x2="50" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="70" y1="225" x2="70" y2="215" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="70" y1="225" x2="80" y2="230" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="70" y1="225" x2="60" y2="240" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/><line x1="70" y1="225" x2="90" y2="220" stroke="rgba(255,255,255,0.15)" stroke-width="0.8" stroke-dasharray="3,3"/></svg>`,
+  45: `<svg viewBox="0 0 320 260" style="width:100%"><text x="160" y="16" text-anchor="middle" fill="#6c7aff" font-size="11" font-weight="bold">K-Nearest Neighbor</text><rect x="34" y="54" width="12" height="12" fill="#6c7aff" rx="1"/><rect x="44" y="94" width="12" height="12" fill="#6c7aff" rx="1"/><rect x="54" y="74" width="12" height="12" fill="#6c7aff" rx="1"/><rect x="24" y="134" width="12" height="12" fill="#6c7aff" rx="1"/><rect x="74" y="154" width="12" height="12" fill="#6c7aff" rx="1"/><rect x="49" y="174" width="12" height="12" fill="#6c7aff" rx="1"/><polygon points="240,43 233,55 247,55" fill="#f87171"/><polygon points="260,73 253,85 267,85" fill="#f87171"/><polygon points="230,93 223,105 237,105" fill="#f87171"/><polygon points="250,133 243,145 257,145" fill="#f87171"/><polygon points="270,53 263,65 277,65" fill="#f87171"/><polygon points="280,113 273,125 287,125" fill="#f87171"/><circle cx="160" cy="140" r="14" fill="#34d399" stroke="#fff" stroke-width="1.5"/><text x="160" y="145" text-anchor="middle" fill="#000" font-size="14" font-weight="bold">?</text><circle cx="160" cy="140" r="70" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" stroke-dasharray="6,4"/><rect x="130" y="90" width="12" height="12" fill="#6c7aff" rx="1"/><polygon points="180,100 173,112 187,112" fill="#f87171"/><polygon points="155,175 148,187 162,187" fill="#f87171"/></svg>`,
+  59: `<svg viewBox="0 0 340 200" style="width:100%"><text x="170" y="16" text-anchor="middle" fill="#6c7aff" font-size="11" font-weight="bold">Multiclass Classification</text><rect x="40" y="50" width="10" height="10" fill="#6c7aff" rx="1"/><rect x="55" y="65" width="10" height="10" fill="#6c7aff" rx="1"/><rect x="45" y="80" width="10" height="10" fill="#6c7aff" rx="1"/><rect x="60" y="55" width="10" height="10" fill="#6c7aff" rx="1"/><rect x="35" y="70" width="10" height="10" fill="#6c7aff" rx="1"/><circle cx="160" cy="40" r="5" fill="#34d399"/><circle cx="175" cy="55" r="5" fill="#34d399"/><circle cx="150" cy="60" r="5" fill="#34d399"/><circle cx="170" cy="70" r="5" fill="#34d399"/><circle cx="180" cy="45" r="5" fill="#34d399"/><polygon points="280,125 275,134 285,134" fill="#f59e0b"/><polygon points="295,140 290,149 300,149" fill="#f59e0b"/><polygon points="275,145 270,154 280,154" fill="#f59e0b"/><polygon points="290,155 285,164 295,164" fill="#f59e0b"/><polygon points="300,130 295,139 305,139" fill="#f59e0b"/><path d="M 100 30 Q 110 100 90 180" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/><path d="M 220 30 Q 240 100 250 110 Q 260 130 230 180" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/><text x="55" y="110" fill="#6c7aff" font-size="9">Class A</text><text x="165" y="95" fill="#34d399" font-size="9">Class B</text><text x="280" y="180" fill="#f59e0b" font-size="9">Class C</text></svg>`,
+  64: `<div style="color:#c0c0d0;font-size:13px;line-height:1.8"><div style="margin-bottom:6px">Softmax formula:</div><div style="font-family:monospace;font-size:12px;color:#a0a8ff">σ(z)<sub>i</sub> = e<sup>z<sub>i</sub></sup> / (e<sup>3</sup> + e<sup>8</sup> + e<sup>10</sup>)</div><div style="margin-top:8px;font-family:monospace;font-size:12px;color:#a0a8ff">σ(10) − σ(8) = (e<sup>10</sup> − e<sup>8</sup>) / (e<sup>3</sup> + e<sup>8</sup> + e<sup>10</sup>) ≈ 0.761</div></div>`,
+  69: `<svg viewBox="0 0 360 240" style="width:100%"><text x="180" y="16" text-anchor="middle" fill="#6c7aff" font-size="11" font-weight="bold">Learning Curves</text><line x1="45" y1="200" x2="340" y2="200" stroke="#c0c0d0" stroke-width="1"/><line x1="45" y1="30" x2="45" y2="200" stroke="#c0c0d0" stroke-width="1"/><text x="190" y="225" text-anchor="middle" fill="#c0c0d0" font-size="9">m (training set size)</text><text x="15" y="115" text-anchor="middle" fill="#c0c0d0" font-size="9" transform="rotate(-90,15,115)">error</text><path d="M 50 40 Q 100 50 150 70 Q 200 90 250 105 Q 300 115 335 120" stroke="#f87171" stroke-width="2.5" fill="none"/><path d="M 50 195 Q 100 185 150 170 Q 200 155 250 145 Q 300 138 335 135" stroke="#6c7aff" stroke-width="2.5" fill="none"/><line x1="45" y1="128" x2="340" y2="128" stroke="#34d399" stroke-width="2" stroke-dasharray="8,5"/><circle cx="12" cy="40" r="4" fill="#f87171"/><text x="20" y="44" fill="#f87171" font-size="8">Red</text><circle cx="12" cy="58" r="4" fill="#6c7aff"/><text x="20" y="62" fill="#6c7aff" font-size="8">Blue</text><circle cx="12" cy="76" r="4" fill="#34d399"/><text x="20" y="80" fill="#34d399" font-size="8">Green (dashed)</text></svg><div style="margin-top:8px;font-size:12px;color:#aaa"><div>1. Red=Validation, Blue=Training, Green=Test</div><div>2. Red=Training, Blue=Test, Green=Validation</div><div>3. Red=Optimal, Blue=Validation, Green=Test</div><div>4. Red=Validation, Blue=Training, Green=Optimal</div></div>`,
+  72: `<svg viewBox="0 0 340 220" style="width:100%"><text x="170" y="16" text-anchor="middle" fill="#6c7aff" font-size="11" font-weight="bold">Simple Scatter with Fit Line of mpg by weight</text><line x1="45" y1="190" x2="320" y2="190" stroke="#c0c0d0" stroke-width="1"/><line x1="45" y1="25" x2="45" y2="190" stroke="#c0c0d0" stroke-width="1"/><text x="180" y="210" text-anchor="middle" fill="#c0c0d0" font-size="9">weight</text><text x="15" y="108" text-anchor="middle" fill="#c0c0d0" font-size="9" transform="rotate(-90,15,108)">mpg</text><text x="40" y="190" text-anchor="end" fill="#666" font-size="8">10</text><text x="40" y="152" text-anchor="end" fill="#666" font-size="8">15</text><text x="40" y="114" text-anchor="end" fill="#666" font-size="8">20</text><text x="40" y="76" text-anchor="end" fill="#666" font-size="8">25</text><text x="40" y="38" text-anchor="end" fill="#666" font-size="8">30</text><text x="55" y="204" text-anchor="middle" fill="#666" font-size="7">1500</text><text x="105" y="204" text-anchor="middle" fill="#666" font-size="7">2000</text><text x="155" y="204" text-anchor="middle" fill="#666" font-size="7">2500</text><text x="205" y="204" text-anchor="middle" fill="#666" font-size="7">3000</text><text x="255" y="204" text-anchor="middle" fill="#666" font-size="7">3500</text><text x="305" y="204" text-anchor="middle" fill="#666" font-size="7">4000</text><line x1="55" y1="40" x2="310" y2="175" stroke="#f59e0b" stroke-width="2"/><circle cx="70" cy="50" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="90" cy="48" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="130" cy="80" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="155" cy="75" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="180" cy="100" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="210" cy="110" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="240" cy="125" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="260" cy="135" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="275" cy="150" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="290" cy="148" r="4" fill="#6c7aff" opacity="0.8"/><circle cx="305" cy="168" r="4" fill="#6c7aff" opacity="0.8"/></svg>`,
+};
+
+const QUESTIONS=[{id:1,cat:"Visualization",q:"You are part of data science team that is working for a national fast-food chain. You create a simple report that shows trend: Customers who visit the store more often and buy smaller meals spend more than customers who visit less frequently and buy larger meals. What is the most likely diagram that your team created?",opts:["multiclass classification diagram","linear regression and scatter plots","pivot table","K-means cluster diagram"],ans:0},{id:2,cat:"ML Fundamentals",q:"You work for an organization that sells a spam filtering service to large companies. Your organization wants to transition its product to use machine learning. It currently uses a list of 250,000 keywords. If a message contains more than a few of these keywords, then it is identified as spam. What would be one advantage of transitioning to machine learning?",opts:["The product would look for new patterns in spam messages.","The product could go through the keyword list much more quickly.","The product could have a much longer keyword list.","The product could find spam messages using far fewer keywords."],ans:0},{id:3,cat:"Supervised Learning",q:"You work for a music streaming service and want to use supervised machine learning to classify music into different genres. Your service has collected thousands of songs in each genre, and you used this as your training data. Now you pull out a small random subset of all the songs in your service. What is this subset called?",opts:["data cluster","Supervised set","big data","test data"],ans:3},{id:4,cat:"ML Fundamentals",q:"In traditional computer programming, you input commands. What do you input with machine learning?",opts:["patterns","programs","rules","data"],ans:3},{id:5,cat:"Bias & Variance",q:"Your company wants to predict whether existing automotive insurance customers are more likely to buy homeowners insurance. It created a model to better predict the best customers to contact about homeowners insurance, and the model had a low variance but high bias. What does that say about the data model?",opts:["It was consistently wrong.","It was inconsistently wrong.","It was consistently right.","It was equally right and wrong."],ans:0},{id:6,cat:"Unsupervised Learning",q:"You want to identify global weather patterns that may have been affected by climate change. To do so, you want to use machine learning algorithms to find patterns that would otherwise be imperceptible to a human meteorologist. What is the best place to start?",opts:["Find labeled data of sunny days so that the machine will learn to identify bad weather.","Use unsupervised learning to have the machine look for anomalies in a massive weather database.","Create a training set of unusual patterns and ask the ML algorithms to classify them.","Create a training set of normal weather and have the machine look for similar patterns."],ans:1},{id:7,cat:"Ensemble Methods",q:"You work in a data science team that wants to improve the accuracy of its K-nearest neighbor result by running on top of a naive Bayes result. What is this an example of?",opts:["regression","boosting","bagging","stacking"],ans:3},{id:8,cat:"Regression",q:"____ looks at the relationship between predictors and your outcome.",opts:["Regression analysis","K-means clustering","Big data","Unsupervised learning"],ans:0},{id:9,cat:"ML Applications",q:"What is an example of a commercial application for a machine learning system?",opts:["a data entry system","a data warehouse system","a massive data repository","a product recommendation system"],ans:3},{id:10,cat:"Decision Trees",q:"What does this image illustrate?",opts:["a decision tree","reinforcement learning","K-nearest neighbor","a clear trendline"],ans:0},{id:11,cat:"ML Applications",q:"You work for a power company that owns hundreds of thousands of electric meters. These meters are connected to the internet and transmit energy usage data in real-time. Your supervisor asks you to direct a project to use machine learning to analyze this usage data. Why are machine learning algorithms ideal in this scenario?",opts:["The algorithms would help the meters access the internet.","The algorithms will improve the wireless connectivity.","The algorithms would help your organization see patterns in the data.","By using machine learning algorithms, you are creating an IoT device."],ans:2},{id:12,cat:"Regression",q:"To predict a quantity value, use ____.",opts:["regression","clustering","classification","dimensionality reduction"],ans:0},{id:13,cat:"Naive Bayes",q:"Why is naive Bayes called naive?",opts:["It naively assumes that you will have no data.","It does not even try to create accurate predictions.","It naively assumes that the predictors are independent from one another.","It naively assumes that all the predictors depend on one another."],ans:2},{id:14,cat:"Regression",q:"You work for an ice cream shop and created a chart showing the relationship between outside temperature and ice cream sales.What is the best description of this chart?",opts:["It is a linear regression chart.","It is a supervised trendline chart.","It is a decision tree.","It is a clustering trend chart."],ans:0},{id:15,cat:"ML Fundamentals",q:"How is machine learning related to artificial intelligence?",opts:["AI focuses on classification, while ML is about clustering data.","Machine learning is a type of artificial intelligence that relies on learning through data.","AI is a form of unsupervised machine learning.","Machine learning and artificial intelligence are the same thing."],ans:1},{id:16,cat:"ML Fundamentals",q:"How do machine learning algorithms make more precise predictions?",opts:["The algorithms are typically run on more powerful servers.","The algorithms are better at seeing patterns in the data.","Machine learning servers can host larger databases.","The algorithms can run on unstructured data."],ans:1},{id:17,cat:"ML Applications",q:"You work for an insurance company. Which machine learning project would add the most value for the company?",opts:["Create an ANN that would host the company directory.","Use machine learning to better predict risk.","Create an algorithm that consolidates all Excel spreadsheets into one data lake.","Use ML and big data to research salary requirements."],ans:1},{id:18,cat:"ML Fundamentals",q:"What is the missing information in this diagram?",opts:["Training Set","Unsupervised Data","Supervised Learning","Binary Classification"],ans:2},{id:19,cat:"Overfitting & Underfitting",q:"What is one reason not to use the same data for both your training set and your testing set?",opts:["You will almost certainly underfit the model.","You will pick the wrong algorithm.","You might not have enough data for both.","You will almost certainly overfit the model."],ans:3},{id:20,cat:"ML Ethics",q:"Your university wants to use ML algorithms to help sort through incoming student applications. An administrator asks if the admissions decisions might be biased against any particular group, such as women. What would be the best answer?",opts:["ML algorithms are based on math and statistics, and so by definition will be unbiased.","There is no way to identify bias in the data.","ML algorithms are powerful enough to eliminate bias from the data.","All human-created data is biased, and data scientists need to account for that."],ans:3},{id:21,cat:"Ensemble Methods",q:"What is stacking?",opts:["The predictions of one model become the inputs of another.","You use different versions of ML algorithms.","You use several ML algorithms to boost your results.","You stack your training set and testing set together."],ans:0},{id:22,cat:"Supervised Learning",q:"You want to create a supervised ML system that identifies pictures of kittens on social media. To do this, you have collected more than 100,000 images of kittens. What is this collection of images called?",opts:["training data","linear regression","big data","test data"],ans:0},{id:23,cat:"Clustering",q:"You are working on a project that involves clustering together images of different dogs. You take an image and identify it as your centroid image. What type of ML algorithm are you using?",opts:["centroid reinforcement","K-nearest neighbor","binary classification","K-means clustering"],ans:3},{id:24,cat:"Supervised Learning",q:"Your company wants you to build an internal email text prediction model to speed up the time that employees spend writing emails. What should you do?",opts:["Include training email data from all employees.","Include training email data from new employees.","Include training email data from seasoned employees.","Include training email data from employees who write the majority of internal emails."],ans:0},{id:25,cat:"Unsupervised Learning",q:"Your organization allows people to create online professional profiles. A key feature is the ability to create clusters of people who are professionally connected to one another. What type of ML method is used to create these clusters?",opts:["unsupervised machine learning","binary classification","supervised machine learning","reinforcement learning"],ans:0},{id:26,cat:"Clustering",q:"What is this diagram a good example of?",opts:["K-nearest neighbor","a decision tree","a linear regression","a K-means cluster"],ans:3},{id:27,cat:"Ensemble Methods",q:"Random forest is a modified and improved version of which earlier technique?",opts:["aggregated trees","boosted trees","bagged trees","stacked trees"],ans:2},{id:28,cat:"Neural Networks",q:"Self-organizing maps are specialized neural networks for which type of machine learning?",opts:["semi-supervised learning","supervised learning","reinforcement learning","unsupervised learning"],ans:0},{id:29,cat:"Clustering",q:"Which statement about K-means clustering is true?",opts:["In K-means clustering, the initial centroids are sometimes randomly selected.","K-means clustering is often used in supervised ML.","The number of clusters are always randomly selected.","To be accurate, you want your centroids outside of the cluster."],ans:0},{id:30,cat:"Reinforcement Learning",q:"You created a ML system that interacts with its environment and responds to errors and rewards. What type of ML system is it?",opts:["supervised learning","semi-supervised learning","reinforcement learning","unsupervised learning"],ans:2},{id:31,cat:"Classification",q:"Your data science team must build a binary classifier, and the #1 criterion is the fastest possible scoring at deployment. It may even be deployed in real time. Which technique will produce the fastest model?",opts:["random forest","logistic regression","KNN","deep neural network"],ans:1},{id:32,cat:"KNN",q:"Your data science team wants to use KNN classification algorithm. Someone on your team wants to use a K of 25. What are the challenges of this approach?",opts:["Higher K values will produce noisy data.","Higher K values lower the bias but increase the variance.","Higher K values need a larger training set.","Higher K values lower the variance but increase the bias."],ans:3},{id:33,cat:"Unsupervised Learning",q:"Your ML system is attempting to describe a hidden structure from unlabeled data. How would you describe this ML method?",opts:["supervised learning","unsupervised learning","reinforcement learning","semi-unsupervised learning"],ans:1},{id:34,cat:"Unsupervised Learning",q:"You work for a large credit card processing company that wants to create targeted promotions. The data science team created a ML system that groups together customers who made similar purchases, and divides those customers based on customer loyalty. How would you describe this ML approach?",opts:["It uses unsupervised learning to cluster together transactions and unsupervised learning to classify the customers.","It uses only unsupervised machine learning.","It uses supervised learning to create clusters and unsupervised learning for classification.","It uses reinforcement learning to classify the customers."],ans:0},{id:35,cat:"Bias & Variance",q:"You are using K-nearest neighbor and you have a K of 1. What are you likely to see when you train the model?",opts:["high variance and low bias","low bias and low variance","low variance and high bias","high bias and high variance"],ans:0},{id:36,cat:"Bias & Variance",q:"Are data model bias and variance a challenge with unsupervised learning?",opts:["No, data model bias and variance are only a challenge with reinforcement learning.","Yes, data model bias is a challenge when the machine creates clusters.","Yes, data model variance trains the unsupervised ML algorithm.","No, data model bias and variance involve supervised learning."],ans:1},{id:37,cat:"Classification",q:"Which choice is best for binary classification?",opts:["K-means","Logistic regression","Linear regression","Principal Component Analysis (PCA)"],ans:1},{id:38,cat:"ML Fundamentals",q:"With traditional programming, the programmer typically inputs commands. With machine learning, the programmer inputs ____.",opts:["supervised learning","data","unsupervised learning","algorithms"],ans:1},{id:39,cat:"Data Quality",q:"Why is it important for ML algorithms to have access to high-quality data?",opts:["It will take too long for programmers to scrub poor data.","If the data is high quality, the algorithms will be easier to develop.","Low-quality data requires much more processing power.","If the data is low quality, you will get inaccurate results."],ans:3},{id:40,cat:"KNN",q:"In K-nearest neighbor, the closer you are to a neighbor, the more likely you are to ____.",opts:["share common characteristics","be part of the root node","have a Euclidean connection","be part of the same cluster"],ans:0},{id:41,cat:"Supervised Learning",q:"In the HBO show Silicon Valley, one of the characters creates a mobile app called Not Hot Dog. It works by having the user take a photograph of food. Then the app says whether the food is a hot dog. The developer uploaded hundreds of thousands of pictures of hot dogs. How would you describe this type of ML?",opts:["Reinforcement machine learning","unsupervised machine learning","supervised machine learning","semi-supervised machine learning"],ans:2},{id:42,cat:"Unsupervised Learning",q:"You work for a large pharmaceutical company whose data science team wants to use unsupervised learning to help discover new drugs. What is an advantage to this approach?",opts:["You will be able to prioritize different classes of drugs.","You can create a training set of drugs you would like to discover.","The algorithms will cluster together drugs that have similar traits.","Human experts can create classes of drugs to help guide discovery."],ans:2},{id:43,cat:"Reinforcement Learning",q:"In 2015, Google created a ML system that could beat a human in Go. The first version won by observing hundreds of thousands of hours of human gameplay; the second version learned by getting rewards while playing against itself. How would you describe this transition?",opts:["The system went from supervised learning to reinforcement learning.","The system evolved from supervised to unsupervised learning.","The system evolved from unsupervised to supervised learning.","The system evolved from reinforcement to unsupervised learning."],ans:0},{id:44,cat:"ML Applications",q:"The security company you work for is thinking about adding ML algorithms to their computer network threat detection appliance. What is one advantage of using ML?",opts:["It could better protect against undiscovered threats.","It would very likely lower the hardware requirements.","It would substantially shorten your development time.","It would increase the speed of the appliance."],ans:0},{id:45,cat:"KNN",q:"What is this diagram a good example of?",opts:["unsupervised learning","complex cluster","multiclass classification","K-nearest neighbor"],ans:3},{id:46,cat:"Supervised Learning",q:"The supervisor asks you to create a ML system that will help your HR department classify job applicants into well-defined groups. What type of system are you more likely to recommend?",opts:["deep learning ANN that relies on petabytes of data","unsupervised ML system that clusters together the best candidates","Not recommend ML for this project","supervised ML system that classifies applicants into existing groups"],ans:3},{id:47,cat:"Ensemble Methods",q:"Someone on your data science team recommends that you use decision trees, naive Bayes and K-nearest neighbor, all at the same time, on the same training data, and then average the results. What is this an example of?",opts:["regression analysis","unsupervised learning","high-variance modeling","ensemble modeling"],ans:3},{id:48,cat:"Supervised Learning",q:"Your data science team wants to use ML to better filter out spam messages. The team has gathered a database of 100,000 messages identified as spam or not spam. If you are using supervised ML, what would you call this data set?",opts:["ML algorithm","training set","big data test set","data cluster"],ans:1},{id:49,cat:"Overfitting & Underfitting",q:"You work for a website that enables customers to see all images of themselves on the internet by uploading one self-photo. Your data model uses 5 characteristics to match people. Customers complain they get tens of thousands of photos without them. What is the problem?",opts:["You are overfitting the model","You need a smaller training set","You are underfitting the model to the data","You need a larger training set"],ans:2},{id:50,cat:"Supervised Learning",q:"Your supervisor asks you to create a ML system that will help your HR department classify job applicants into well-defined groups. What type of system are you more likely to recommend?",opts:["unsupervised ML that clusters best candidates","not recommend ML for this project","deep learning ANN that relies on petabytes of data","supervised ML that classifies applicants into existing groups"],ans:3},{id:51,cat:"Data Quality",q:"You and your data science team have 1 TB of example data. What do you typically do with that data?",opts:["Use it as your training set.","Label it big data.","Split it into a training set and test set.","Use it as your test set."],ans:1},{id:52,cat:"Reinforcement Learning",q:"Your data science team is working on a ML product that can act as an artificial opponent in video games. The team uses an algorithm that focuses on rewards. How would you describe this type of ML algorithm?",opts:["semi-supervised ML","supervised ML","unsupervised ML","reinforcement learning"],ans:3},{id:53,cat:"ML Fundamentals",q:"The model will be trained with data in one single batch is known as?",opts:["Batch learning","Offline learning","Both A and B","None of the above"],ans:2},{id:54,cat:"Unsupervised Learning",q:"Which of the following is NOT supervised learning?",opts:["Decision Tree","Linear Regression","PCA","Naive Bayesian"],ans:2},{id:55,cat:"Clustering",q:"Suppose we would like to perform clustering on spatial data such as the geometrical locations of houses. We wish to produce clusters of many different sizes and shapes. Which method is most appropriate?",opts:["Decision Trees","K-means clustering","Density-based clustering","Model-based clustering"],ans:2},{id:56,cat:"Neural Networks",q:"The error function most suited for gradient descent using logistic regression is ____.",opts:["The entropy function.","The squared error.","The cross-entropy function.","The number of mistakes."],ans:2},{id:57,cat:"Bias & Variance",q:"Compared to the variance of the Maximum Likelihood Estimate (MLE), the variance of the Maximum A Posteriori (MAP) estimate is ____.",opts:["Higher","Same","Lower","It could be any of the above"],ans:2},{id:58,cat:"Overfitting & Underfitting",q:"____ refers to a model that can neither model the training data nor generalize to new data.",opts:["good fitting","overfitting","underfitting","all of the above"],ans:2},{id:59,cat:"Classification",q:"How would you describe this type of classification challenge?",opts:["This is a multiclass classification challenge.","This is a multi-binary classification challenge.","This is a binary classification challenge.","This is a reinforcement classification challenge."],ans:0},{id:60,cat:"Overfitting & Underfitting",q:"What does it mean to underfit your data model?",opts:["There is too little data in your training set.","There is too much data in your training set.","There is not a lot of variance but there is a high bias.","Your model has low bias but high variance."],ans:2},{id:61,cat:"Data Quality",q:"An Asian user complains that your company's facial recognition model does not properly identify their facial expressions. What should you do?",opts:["Include Asian faces in your test data and retrain.","Retrain with updated hyperparameter values.","Retrain with smaller batch sizes.","Include Asian faces in your training data and retrain your model."],ans:3},{id:62,cat:"Overfitting & Underfitting",q:"You work for a website that helps match people for lunch dates. The website uses more than 500 predictors but many customers complain they get very few matches. What is the likely problem?",opts:["Training set is too large.","You are underfitting the model.","You are overfitting the model to the data.","Your machine is creating inaccurate clusters."],ans:2},{id:63,cat:"Neural Networks",q:"(Mostly) whenever we see kernel visualizations online we are actually seeing:",opts:["What kernels extract","Feature Maps","How kernels Look"],ans:0},{id:64,cat:"Neural Networks",q:"The activations for class A, B and C before softmax were 10, 8 and 3. The difference in softmax values for class A and class B would be:",opts:["76%","88%","12%","0.0008%"],ans:0},{id:65,cat:"Data Quality",q:"The new dataset you have just scraped seems to exhibit lots of missing values. What action will help you minimize that problem?",opts:["Wise fill-in of controlled random values","Replace missing values with averaging across all samples","Remove defective samples","Imputation"],ans:3},{id:66,cat:"Unsupervised Learning",q:"Which of the following methods can be used either as unsupervised learning or as a dimensionality reduction technique?",opts:["SVM","PCA","LDA","TSNE"],ans:1},{id:67,cat:"Neural Networks",q:"What is the main motivation for using activation functions in ANN?",opts:["Capturing complex non-linear patterns","Transforming continuous values into ON/OFF values","Help avoiding the vanishing/exploding gradient problem","Their ability to activate each neuron individually."],ans:0},{id:68,cat:"Neural Networks",q:"Which loss function would fit best in a categorical (discrete) supervised learning?",opts:["Kullback-Leibler (KL) loss","Binary Cross-entropy","Mean Squared Error (MSE)","Any L2 loss"],ans:1},{id:69,cat:"Bias & Variance",q:"What is the correct option?Options: 1) Red=Validation,Blue=Training,Green=Test  2) Red=Training,Blue=Test,Green=Validation  3) Red=Optimal,Blue=Validation,Green=Test  4) Red=Validation,Blue=Training,Green=Optimal",opts:["1","2","3","4"],ans:3},{id:70,cat:"Decision Trees",q:"You create a decision tree to show whether someone decides to go to the beach. There are three factors: rainy, overcast, and sunny. What are these three factors called?",opts:["tree nodes","predictors","root nodes","deciders"],ans:1},{id:71,cat:"Data Quality",q:"You need to quickly label thousands of images to train a model. What should you do?",opts:["Set up a cluster of machines to label the images","Create a subset of the images and label them yourself","Use naive Bayes to automatically generate labels.","Hire people to manually label the images"],ans:2},{id:72,cat:"Bias & Variance",q:"The fit line and data in the figure exhibits which pattern?",opts:["low bias, high variance","high bias, low variance","high bias, high variance","low bias, low variance"],ans:3},{id:73,cat:"ML Fundamentals",q:"Many of the advances in machine learning have come from improved ____.",opts:["structured data","algorithms","time","computer scientists"],ans:0},{id:74,cat:"Supervised Learning",q:"[Training] You work for a hospital tracking the community spread of a virus. The hospital created a smartwatch app that uploads body temperature data from hundreds of thousands of participants. What is the best technique to analyze the data?",opts:["Use reinforcement learning to reward the system when a new person participates","Unsupervised ML to cluster people based on patterns","Supervised ML to sort people by demographic data","Supervised ML to classify people by body temperature"],ans:3},{id:75,cat:"ML Fundamentals",q:"[Training] Many of the advances in ML have come from improved ____.",opts:["statistics","structured data","availability","algorithms"],ans:1}];
+
+// ─── State ───
+let state = {
+  screen: "home", // home, quiz, result, review, stats
+  questions: [],
+  currentIdx: 0,
+  answers: {},
+  showResult: false,
+  attempts: [],
+  elapsed: 0,
+  reviewIdx: -1,
+  timerInterval: null
+};
+
+// ─── Storage ───
+const STORAGE_KEY = "ml_mcq_attempts_v2";
+
+function loadAttempts() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    if (d) state.attempts = JSON.parse(d);
+  } catch(e) {}
+}
+
+function saveAttempts() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.attempts));
+  } catch(e) {}
+}
+
+// ─── Helpers ───
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function formatTime(s) {
+  return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+}
+
+function getCategories() {
+  return [...new Set(QUESTIONS.map(q => q.cat))];
+}
+
+// ─── Render Engine ───
+const app = document.getElementById("app");
+
+function render() {
+  switch(state.screen) {
+    case "home": renderHome(); break;
+    case "quiz": renderQuiz(); break;
+    case "result": renderResult(); break;
+    case "review": renderReview(); break;
+    case "stats": renderStats(); break;
+  }
+}
+
+// ─── HOME ───
+function renderHome() {
+  const a = state.attempts;
+  const best = a.length > 0 ? Math.max(...a.map(x=>x.pct)) : 0;
+  const last = a.length > 0 ? a[a.length-1] : null;
+  
+  let html = `
+    <div class="fade-in" style="text-align:center;padding:30px 0 20px">
+      <div style="font-size:13px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:6px">AIE 603</div>
+      <h1 style="font-size:28px;font-weight:700;background:linear-gradient(90deg,#7c8aff,#a78bfa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0">Machine Learning MCQ</h1>
+      <p style="color:var(--text2);margin-top:6px;font-size:13px">${QUESTIONS.length} Questions · Randomized · Tracked</p>
+    </div>`;
+  
+  if (a.length > 0) {
+    html += `<div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" style="color:var(--accent)">${a.length}</div><div class="stat-label">Attempts</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${best}%</div><div class="stat-label">Best</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--yellow)">${last.pct}%</div><div class="stat-label">Last</div></div>
+    </div>`;
+  }
+  
+  html += `<button class="btn btn-primary" onclick="startQuiz()" style="margin-bottom:10px">${a.length > 0 ? '🔄  Retake Exam' : '🚀  Start Exam'}</button>`;
+  
+  if (a.length > 0) {
+    html += `
+      <button class="btn btn-secondary" onclick="showStats()" style="margin-bottom:10px">📊  Performance Analytics</button>
+      <button class="btn btn-secondary" onclick="showReview(${a.length-1})" style="margin-bottom:10px">📝  Review Last Mistakes (${last.wrongQs.length} wrong)</button>`;
+  }
+  
+  html += `<div class="card" style="margin-top:14px">
+    <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Question Categories</div>
+    <div class="tags-wrap">`;
+  getCategories().forEach(c => {
+    const count = QUESTIONS.filter(q => q.cat === c).length;
+    html += `<span class="tag">${c} (${count})</span>`;
+  });
+  html += `</div></div>`;
+  
+  if (a.length > 0) {
+    html += `<div style="text-align:center;margin-top:16px"><button onclick="resetData()" style="background:none;border:none;color:#444;font-size:11px;cursor:pointer">Reset all data</button></div>`;
+  }
+  
+  app.innerHTML = html;
+}
+
+// ─── QUIZ ───
+function renderQuiz() {
+  const q = state.questions[state.currentIdx];
+  const total = state.questions.length;
+  const progress = ((state.currentIdx + 1) / total * 100);
+  const correctSoFar = state.questions.filter((qq,i) => i < state.currentIdx && state.answers[qq.id] === qq.ans).length + (state.answers[q.id] === q.ans ? 1 : 0);
+  const answered = state.answers[q.id] !== undefined;
+  
+  let html = `<div class="fade-in">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text2);margin-bottom:6px">
+      <span>Q ${state.currentIdx+1}/${total}</span>
+      <span>${formatTime(state.elapsed)}</span>
+      <span style="color:${answered && state.answers[q.id]===q.ans ? 'var(--green)' : 'var(--text2)'}">${correctSoFar} ✓</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
+    <span class="tag" style="margin-bottom:12px">${q.cat}</span>
+    <div class="card" style="margin-top:8px">
+      <p style="font-size:15px;line-height:1.7;white-space:pre-line">${escHtml(q.q)}</p>
+      ${QDIAGRAMS[q.id] ? `<div style="margin-top:12px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px">${QDIAGRAMS[q.id]}</div>` : ''}
+    </div>
+    <div>`;
+  
+  q.opts.forEach((opt, i) => {
+    let cls = "option";
+    let letter = String.fromCharCode(65+i);
+    let letterBg = "rgba(255,255,255,0.06)";
+    
+    if (answered) {
+      if (i === q.ans) { cls += " correct"; letter = "✓"; letterBg = "rgba(52,211,153,0.2)"; }
+      else if (i === state.answers[q.id]) { cls += " wrong"; letter = "✗"; letterBg = "rgba(248,113,113,0.2)"; }
+    }
+    
+    html += `<button class="${cls}" onclick="selectAnswer(${q.id},${i})" ${answered?'disabled':''}>
+      <span class="option-letter" style="background:${letterBg}">${letter}</span>
+      <span>${escHtml(opt)}</span>
+    </button>`;
+  });
+  
+  html += `</div>`;
+  
+  if (answered) {
+    const isLast = state.currentIdx >= total - 1;
+    html += `<button class="btn btn-primary" onclick="nextQuestion()" style="margin-top:8px">
+      ${isLast ? 'Finish Exam 🏁' : 'Next Question →'}
+    </button>`;
+  }
+  
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+// ─── RESULT ───
+function renderResult() {
+  const a = state.attempts[state.attempts.length - 1];
+  const emoji = a.pct >= 90 ? "🏆" : a.pct >= 70 ? "✅" : a.pct >= 50 ? "📖" : "💪";
+  const color = a.pct >= 70 ? "var(--green)" : "var(--yellow)";
+  const msg = a.pct >= 90 ? "Excellent! You've mastered this material." : a.pct >= 70 ? "Good job! Review the weak areas below." : "Keep practicing — focus on weak categories.";
+  
+  let html = `<div class="fade-in" style="text-align:center;padding:30px 0 16px">
+    <div style="font-size:52px;margin-bottom:12px">${emoji}</div>
+    <h2 style="font-size:28px;margin:0;color:${color}">${a.pct}%</h2>
+    <p style="color:var(--text2);margin-top:4px;font-size:13px">${a.score}/${a.total} correct · ${formatTime(a.time)}</p>
+    <p style="color:${color};font-size:14px;margin-top:6px">${msg}</p>
+  </div>`;
+  
+  // Category breakdown
+  html += `<div class="card">
+    <div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Category Breakdown</div>`;
+  
+  const sorted = Object.entries(a.catScores).sort((a,b) => a[1].pct - b[1].pct);
+  sorted.forEach(([cat, data]) => {
+    const c = data.pct < 60 ? "var(--red)" : data.pct < 80 ? "var(--yellow)" : "var(--green)";
+    html += `<div class="cat-bar">
+      <div class="cat-bar-header"><span style="color:${c}">${cat}</span><span style="color:var(--text2)">${data.correct}/${data.total} (${data.pct}%)</span></div>
+      <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${data.pct}%;background:${c}"></div></div>
+    </div>`;
+  });
+  html += `</div>`;
+  
+  html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="btn btn-secondary" onclick="goHome()">🏠 Home</button>
+    <button class="btn btn-primary" onclick="showStats()">📊 Analytics</button>
+  </div>`;
+  
+  if (a.wrongQs.length > 0) {
+    html += `<button class="btn btn-secondary" onclick="showReview(${state.attempts.length-1})" style="margin-top:10px;color:var(--yellow)">📝 Review ${a.wrongQs.length} Mistakes</button>`;
+  }
+  
+  app.innerHTML = html;
+}
+
+// ─── REVIEW ───
+function renderReview() {
+  const a = state.attempts[state.reviewIdx];
+  let html = `<div class="fade-in">
+    <button onclick="goHome()" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;margin-bottom:12px">← Back</button>
+    <h2 style="font-size:20px;margin:0 0 4px">Review Mistakes</h2>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:16px">Attempt #${state.reviewIdx+1} · ${new Date(a.date).toLocaleDateString()} · ${a.wrongQs.length} mistakes</p>`;
+  
+  if (a.wrongQs.length === 0) {
+    html += `<div style="text-align:center;padding:30px;color:var(--green)"><div style="font-size:48px;margin-bottom:12px">🎉</div><p>Perfect score!</p></div>`;
+  } else {
+    a.wrongQs.forEach(wq => {
+      const fullQ = QUESTIONS.find(q => q.id === wq.id);
+      html += `<div class="card review-item">
+        <span class="tag" style="background:rgba(248,113,113,0.12);color:var(--red);border-color:rgba(248,113,113,0.2);margin-bottom:8px">${wq.category}</span>
+        <p style="white-space:pre-line">${escHtml(fullQ ? fullQ.q : wq.question)}</p>
+        <div class="review-answer">
+          <div style="color:var(--red)">✗ Your answer: ${escHtml(wq.yourAnswer)}</div>
+          <div style="color:var(--green)">✓ Correct: ${escHtml(wq.correctAnswer)}</div>
+        </div>
+      </div>`;
+    });
+  }
+  
+  html += `</div>`;
+  app.innerHTML = html;
+}
+
+// ─── STATS ───
+function renderStats() {
+  const a = state.attempts;
+  const improvement = a.length >= 2 ? a[a.length-1].pct - a[a.length-2].pct : null;
+  
+  let html = `<div class="fade-in">
+    <button onclick="goHome()" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;margin-bottom:12px">← Back</button>
+    <h2 style="font-size:22px;margin:0 0 4px;background:linear-gradient(90deg,#7c8aff,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent">Performance Analytics</h2>
+    <p style="color:var(--text2);font-size:13px;margin-bottom:20px">
+      ${a.length} attempt${a.length!==1?'s':''}
+      ${improvement !== null ? `<span style="color:${improvement>=0?'var(--green)':'var(--red)'}"> ${improvement>=0?'↑':'↓'} ${Math.abs(improvement)}% from last</span>` : ''}
+    </p>`;
+  
+  // Score chart
+  if (a.length > 0) {
+    html += `<div class="card"><div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Score Trend</div>
+      <canvas id="scoreChart" height="180"></canvas></div>`;
+  }
+  
+  // Category performance from latest
+  if (a.length > 0) {
+    const last = a[a.length-1];
+    html += `<div class="card"><div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Category Performance (Latest)</div>`;
+    
+    const sorted = Object.entries(last.catScores).sort((a,b) => a[1].pct - b[1].pct);
+    sorted.forEach(([cat, data]) => {
+      const c = data.pct < 60 ? "var(--red)" : data.pct < 80 ? "var(--yellow)" : "var(--green)";
+      html += `<div class="cat-bar">
+        <div class="cat-bar-header"><span style="color:${c}">${cat}</span><span style="color:var(--text2)">${data.correct}/${data.total} (${data.pct}%)</span></div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${data.pct}%;background:${c}"></div></div>
+      </div>`;
+    });
+    
+    // Weak areas
+    const weak = sorted.filter(([,d]) => d.pct < 70);
+    if (weak.length > 0) {
+      html += `<div style="margin-top:14px;padding:12px;border-radius:10px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.12)">
+        <div style="font-size:12px;color:var(--red);font-weight:600;margin-bottom:8px">⚠️ Focus Areas (Below 70%)</div>`;
+      weak.forEach(([cat, data]) => {
+        html += `<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0"><span>${cat}</span><span style="color:var(--red)">${data.pct}%</span></div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  
+  // History
+  html += `<div class="card"><div style="font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Attempt History</div>`;
+  a.forEach((att, i) => {
+    const c = att.pct >= 80 ? "var(--green)" : att.pct >= 60 ? "var(--yellow)" : "var(--red)";
+    const bg = att.pct >= 80 ? "rgba(52,211,153,0.12)" : att.pct >= 60 ? "rgba(245,158,11,0.12)" : "rgba(248,113,113,0.12)";
+    html += `<div class="history-row">
+      <div><span style="color:#a0a0c0">#${i+1}</span> <span style="color:#555;font-size:11px;margin-left:6px">${new Date(att.date).toLocaleDateString()}</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="color:var(--text2)">${formatTime(att.time)}</span>
+        <span class="badge" style="background:${bg};color:${c}">${att.pct}%</span>
+        <button onclick="showReview(${i})" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px">Review</button>
+      </div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  
+  app.innerHTML = html;
+  
+  // Draw chart after render
+  if (a.length > 0) drawScoreChart();
+}
+
+function drawScoreChart() {
+  const canvas = document.getElementById("scoreChart");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  
+  const w = rect.width, h = rect.height;
+  const pad = { top: 20, right: 20, bottom: 30, left: 35 };
+  const pw = w - pad.left - pad.right;
+  const ph = h - pad.top - pad.bottom;
+  const data = state.attempts.map(a => a.pct);
+  const n = data.length;
+  
+  // Grid
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  for (let y = 0; y <= 100; y += 25) {
+    const py = pad.top + ph - (y / 100 * ph);
+    ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(w - pad.right, py); ctx.stroke();
+    ctx.fillStyle = "#555"; ctx.font = "10px sans-serif"; ctx.textAlign = "right";
+    ctx.fillText(y + "%", pad.left - 6, py + 3);
+  }
+  
+  // X labels
+  ctx.textAlign = "center"; ctx.fillStyle = "#555";
+  data.forEach((_, i) => {
+    const x = n === 1 ? pad.left + pw / 2 : pad.left + (i / (n - 1)) * pw;
+    ctx.fillText("#" + (i+1), x, h - 8);
+  });
+  
+  if (n === 1) {
+    // Single dot
+    const x = pad.left + pw / 2;
+    const y = pad.top + ph - (data[0] / 100 * ph);
+    ctx.fillStyle = "#6c7aff";
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+    return;
+  }
+  
+  // Line
+  ctx.strokeStyle = "#6c7aff"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+  ctx.beginPath();
+  data.forEach((v, i) => {
+    const x = pad.left + (i / (n - 1)) * pw;
+    const y = pad.top + ph - (v / 100 * ph);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  
+  // Dots
+  data.forEach((v, i) => {
+    const x = pad.left + (i / (n - 1)) * pw;
+    const y = pad.top + ph - (v / 100 * ph);
+    ctx.fillStyle = "#6c7aff";
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#e8e8f0"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(v + "%", x, y - 10);
+  });
+}
+
+// ─── Actions ───
+window.startQuiz = function() {
+  state.questions = shuffle(QUESTIONS);
+  state.currentIdx = 0;
+  state.answers = {};
+  state.showResult = false;
+  state.elapsed = 0;
+  state.screen = "quiz";
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => { state.elapsed++; updateTimer(); }, 1000);
+  render();
+};
+
+function updateTimer() {
+  const el = document.querySelector('[data-timer]');
+  if (el) el.textContent = formatTime(state.elapsed);
+}
+
+window.selectAnswer = function(qId, optIdx) {
+  if (state.answers[qId] !== undefined) return;
+  state.answers[qId] = optIdx;
+  state.showResult = true;
+  render();
+};
+
+window.nextQuestion = function() {
+  if (state.currentIdx < state.questions.length - 1) {
+    state.currentIdx++;
+    state.showResult = false;
+    render();
+  } else {
+    // Finish
+    clearInterval(state.timerInterval);
+    const qs = state.questions;
+    const score = qs.reduce((acc, q) => acc + (state.answers[q.id] === q.ans ? 1 : 0), 0);
+    const total = qs.length;
+    const cats = getCategories();
+    const catScores = {};
+    cats.forEach(c => {
+      const cqs = qs.filter(q => q.cat === c);
+      const correct = cqs.filter(q => state.answers[q.id] === q.ans).length;
+      catScores[c] = { correct, total: cqs.length, pct: cqs.length > 0 ? Math.round(correct/cqs.length*100) : 0 };
+    });
+    const wrongQs = qs.filter(q => state.answers[q.id] !== q.ans).map(q => ({
+      id: q.id, question: q.q.substring(0, 80) + "...",
+      yourAnswer: q.opts[state.answers[q.id]] || "Not answered",
+      correctAnswer: q.opts[q.ans],
+      category: q.cat
+    }));
+    state.attempts.push({ date: new Date().toISOString(), score, total, pct: Math.round(score/total*100), time: state.elapsed, catScores, wrongQs });
+    saveAttempts();
+    state.screen = "result";
+    render();
+  }
+};
+
+window.goHome = function() { state.screen = "home"; render(); };
+window.showStats = function() { state.screen = "stats"; render(); };
+window.showReview = function(idx) { state.reviewIdx = idx; state.screen = "review"; render(); };
+window.resetData = function() {
+  if (confirm("Are you sure you want to reset all attempt history?")) {
+    state.attempts = [];
+    saveAttempts();
+    render();
+  }
+};
+
+function escHtml(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ─── Init ───
+loadAttempts();
+render();
+
+// ─── Service Worker Registration ───
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
