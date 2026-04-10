@@ -2,7 +2,7 @@
   "name": "ML MCQ Exam - AIE 603",
   "short_name": "ML Quiz",
   "description": "Machine Learning MCQ Exam with 75 questions, randomization, and performance tracking",
-  "start_url": "/",
+  "start_url": "/MCQ-1/",
   "display": "standalone",
   "background_color": "#0a0a1a",
   "theme_color": "#0a0a1a",
